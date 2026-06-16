@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS HNOS — Panel Planta</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; font-size: 14px; }
+  header { background: #fff; border-bottom: 0.5px solid #ddd; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 16px; font-weight: 500; }
+  header .sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .refresh-btn { font-size: 12px; padding: 6px 14px; border: 0.5px solid #ccc; border-radius: 20px; cursor: pointer; background: #fff; color: #444; }
+  .refresh-btn:hover { background: #f5f4f0; }
+  .last-update { font-size: 11px; color: #aaa; margin-top: 4px; text-align: right; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+  .var-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .vbtn { padding: 5px 13px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 0.5px solid #ccc; background: #fff; color: #666; transition: all 0.15s; }
+  .vbtn.active { background: #185FA5; border-color: #185FA5; color: #fff; }
+  .tabs { display: flex; border-bottom: 0.5px solid #ddd; margin-bottom: 16px; background: #fff; border-radius: 10px 10px 0 0; padding: 0 16px; }
+  .tab { padding: 12px 16px; font-size: 13px; font-weight: 500; cursor: pointer; color: #888; border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: all 0.15s; }
+  .tab.active { color: #185FA5; border-bottom-color: #185FA5; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .sl { font-size: 11px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; margin-top: 20px; }
+  .sl:first-child { margin-top: 0; }
+  .mg { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .mc { background: #f5f4f0; border-radius: 8px; padding: 12px 14px; }
+  .ml { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .mv { font-size: 20px; font-weight: 500; }
+  .ms { font-size: 10px; color: #aaa; margin-top: 3px; }
+  .mw { color: #A32D2D; } .mok { color: #3B6D11; } .mam { color: #854F0B; }
+  .card { background: #fff; border: 0.5px solid #e0e0e0; border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+  .flow-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .flow-step { flex: 1; min-width: 100px; text-align: center; padding: 12px 6px; border-radius: 8px; }
+  .sn { font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+  .sv { font-size: 16px; font-weight: 500; }
+  .sp { font-size: 10px; margin-top: 3px; }
+  .pb { height: 5px; border-radius: 3px; background: rgba(0,0,0,0.08); overflow: hidden; margin-top: 6px; }
+  .pf { height: 100%; border-radius: 3px; }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { font-size: 11px; font-weight: 500; color: #888; text-align: left; padding: 8px 8px; border-bottom: 0.5px solid #eee; white-space: nowrap; }
+  th.c { text-align: center; }
+  td { padding: 8px 8px; border-bottom: 0.5px solid #f0f0f0; color: #1a1a1a; }
+  td.c { text-align: center; }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row td { font-weight: 500; border-top: 0.5px solid #ddd; background: #fafaf8; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 500; }
+  .pg { background:#EAF3DE; color:#3B6D11; } .pa { background:#FAEEDA; color:#854F0B; }
+  .pr { background:#FCEBEB; color:#A32D2D; } .pb2 { background:#E6F1FB; color:#185FA5; }
+  .pgr { background:#F1EFE8; color:#5F5E5A; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .two,.three { grid-template-columns: 1fr; } }
+  .or { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 0.5px solid #f0f0f0; }
+  .or:last-child { border-bottom: none; }
+  .ol { font-size: 12px; color: #888; }
+  .ov { font-size: 13px; font-weight: 500; }
+  .maq-card { background: #f5f4f0; border-radius: 8px; padding: 14px; }
+  .maq-name { font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+  .maq-kpi { font-size: 26px; font-weight: 500; }
+  .maq-unit { font-size: 11px; color: #888; }
+  .db { height: 8px; border-radius: 4px; background: rgba(0,0,0,0.08); overflow: hidden; margin: 6px 0; }
+  .df { height: 100%; border-radius: 4px; }
+  .divider { height: 0.5px; background: #eee; margin: 10px 0; }
+  .prod-row { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 0.5px solid #f0f0f0; }
+  .prod-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .prod-name { font-size: 13px; font-weight: 500; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .note { font-size: 11px; color: #aaa; padding: 8px 10px; background: #f5f4f0; border-radius: 8px; margin-top: 10px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #888; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .loading { text-align: center; padding: 60px; color: #aaa; font-size: 14px; }
+  .error-msg { text-align: center; padding: 40px; color: #A32D2D; font-size: 13px; }
+  .badge-pend { background: #FAEEDA; color: #854F0B; font-size: 11px; padding: 3px 10px; border-radius: 10px; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>DS HNOS — Panel de Planta</h1>
+    <div class="sub">Campaña trigo 25/26</div>
+  </div>
+  <div style="text-align:right">
+    <button class="refresh-btn" onclick="loadAll()">↻ Actualizar</button>
+    <div class="last-update" id="lastUpdate">—</div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="mainContent" class="loading">Cargando datos...</div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURACIÓN — reemplazá el SHEET_ID con el tuyo
+// ============================================================
+const SHEET_ID = '1cSS1pF9lucL8PjCT4qzB_ae_Jowv72MgBBJCyMBumqw';
+
+// Nombres exactos de las pestañas del Sheets
+const SHEETS = {
+  resumen:    'Resumen',
+  curado:     'Curado',
+  operativo:  'Operativo',
+};
+
+// URL para leer cada pestaña como CSV
+function csvUrl(sheetName) {
+  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+}
+
+// ============================================================
+// DATOS — se cargan del Sheets. Fallback a datos hardcodeados
+// mientras el Sheets no tenga info.
+// ============================================================
+const FALLBACK = {
+  variedades: [
+    {v:'DM Araucaria',    ing:777860,  limp:738874, cur:290600, desp:516200, pendCurar:7400,  vtaSC:269240, vtaCur:290600, vtaOrig:43400},
+    {v:'Bio Araza',       ing:158920,  limp:153101, cur:0,      desp:110400, pendCurar:0,     vtaSC:219240, vtaCur:0,      vtaOrig:7500},
+    {v:'NS Baguette 610', ing:89720,   limp:86750,  cur:11200,  desp:13600,  pendCurar:0,     vtaSC:2400,   vtaCur:11200,  vtaOrig:0},
+    {v:'NS Baguette 750', ing:123560,  limp:119299, cur:69620,  desp:59400,  pendCurar:0,     vtaSC:3200,   vtaCur:9600,   vtaOrig:60040},
+    {v:'NS Baguette 820', ing:378500,  limp:364954, cur:348020, desp:309320, pendCurar:22400, vtaSC:15240,  vtaCur:106620, vtaOrig:241400},
+    {v:'RAGT Borsalino',  ing:104240,  limp:101520, cur:34460,  desp:29660,  pendCurar:0,     vtaSC:14600,  vtaCur:34460,  vtaOrig:0},
+    {v:'DM Casuarina',    ing:838860,  limp:825176, cur:504080, desp:418080, pendCurar:26244, vtaSC:201240, vtaCur:504080, vtaOrig:48000},
+    {v:'DM Catalpa',      ing:1195880, limp:1188903,cur:407750, desp:975110, pendCurar:51709, vtaSC:741040, vtaCur:407750, vtaOrig:32300},
+    {v:'Bio Gingko',      ing:205340,  limp:200397, cur:0,      desp:190400, pendCurar:0,     vtaSC:195240, vtaCur:0,      vtaOrig:0},
+    {v:'Bio Laurel',      ing:184660,  limp:176950, cur:6000,   desp:121200, pendCurar:0,     vtaSC:128000, vtaCur:6000,   vtaOrig:6000},
+  ],
+  maquinas: [
+    {n:'Limpiadora Gessi', kgHr:4415, obj:5500, hsSem:63.5},
+    {n:'Limpiadora Blomar',kgHr:2239, obj:3500, hsSem:41.0},
+    {n:'Curadora',         kgHr:3677, obj:5000, hsSem:43.8},
+  ],
+  productos: [
+    {n:'Compinche SX',     dosis:200, kgCur:625561, realLt:1251.1, stockIni:1230, stockAct:48},
+    {n:'Tenacius SX',      dosis:200, kgCur:379108, realLt:758.2,  stockIni:815,  stockAct:114},
+    {n:'Rizoderma',        dosis:200, kgCur:320188, realLt:640.4,  stockIni:1022, stockAct:763},
+    {n:'Vibrance Gold',    dosis:200, kgCur:301440, realLt:602.9,  stockIni:600,  stockAct:0},
+    {n:'Imidacloprid 60%', dosis:60,  kgCur:193600, realLt:116.2,  stockIni:300,  stockAct:201},
+  ],
+  operativo: { objBls:60000, cumplObj:72, cumplVta:93, totalCurado:1287518, pendCurar:107753,
+               horasExtra:'—', tiemposMuertos:'—', paradasRotura:'—' }
+};
+
+let DATA = JSON.parse(JSON.stringify(FALLBACK));
+let curVar = 'all';
+let curTab = 'proceso';
+
+// ============================================================
+// CARGA DE DATOS DESDE SHEETS
+// ============================================================
+async function fetchCSV(sheetName) {
+  try {
+    const r = await fetch(csvUrl(sheetName));
+    if (!r.ok) return null;
+    const txt = await r.text();
+    return parseCSV(txt);
+  } catch(e) { return null; }
+}
+
+function parseCSV(txt) {
+  return txt.split('\n').map(row => {
+    const cells = []; let cur = ''; let inQ = false;
+    for (let c of row) {
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { cells.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    cells.push(cur.trim());
+    return cells;
+  }).filter(r => r.some(c => c !== ''));
+}
+
+function numCell(v) { return parseFloat((v||'').replace(/[^0-9.\-]/g,'')) || 0; }
+
+async function loadAll() {
+  document.getElementById('lastUpdate').textContent = 'Actualizando...';
+  try {
+    // Intentar leer pestaña Resumen
+    const resRows = await fetchCSV(SHEETS.resumen);
+    if (resRows && resRows.length > 2) {
+      const vars = [];
+      for (let i = 2; i < resRows.length; i++) {
+        const r = resRows[i];
+        if (!r[0] || r[0] === 'Total') continue;
+        vars.push({
+          v: r[0],
+          ing:  numCell(r[1]), limp: numCell(r[2]), cur:  numCell(r[3]),
+          desp: numCell(r[4]), pendCurar: numCell(r[5]),
+          vtaSC: numCell(r[6]), vtaCur: numCell(r[7]), vtaOrig: numCell(r[8]),
+        });
+      }
+      if (vars.length > 0) DATA.variedades = vars;
+    }
+
+    // Intentar leer pestaña Operativo
+    const opRows = await fetchCSV(SHEETS.operativo);
+    if (opRows && opRows.length > 1) {
+      const opMap = {};
+      for (let i = 1; i < opRows.length; i++) {
+        if (opRows[i][0]) opMap[opRows[i][0].trim()] = opRows[i][1];
+      }
+      if (opMap['kg_hr_gessi'])  DATA.maquinas[0].kgHr = numCell(opMap['kg_hr_gessi']);
+      if (opMap['kg_hr_blomar']) DATA.maquinas[1].kgHr = numCell(opMap['kg_hr_blomar']);
+      if (opMap['kg_hr_curadora']) DATA.maquinas[2].kgHr = numCell(opMap['kg_hr_curadora']);
+      if (opMap['horas_extra'])  DATA.operativo.horasExtra = opMap['horas_extra'];
+      if (opMap['tiempos_muertos']) DATA.operativo.tiemposMuertos = opMap['tiempos_muertos'];
+      if (opMap['paradas_rotura'])  DATA.operativo.paradasRotura = opMap['paradas_rotura'];
+    }
+
+    document.getElementById('lastUpdate').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-AR');
+  } catch(e) {
+    document.getElementById('lastUpdate').textContent = 'Error al cargar — usando datos locales';
+  }
+  render();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function fmt(n)  { return n > 0 ? Math.round(n).toLocaleString('es-AR') : '-'; }
+function fmtT(n) { return (n/1000).toFixed(1); }
+function pct(a,b){ return b ? Math.round(a/b*100) : 0; }
+function sum(rs,f){ return rs.reduce((a,r)=>a+f(r),0); }
+function rows()  { return curVar==='all' ? DATA.variedades : DATA.variedades.filter(r=>r.v===curVar); }
+
+function buildUI() {
+  const mc = document.getElementById('mainContent');
+  mc.className = '';
+  mc.innerHTML = `
+    <div class="var-bar" id="varBtns"></div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'proceso')">Proceso</div>
+      <div class="tab" onclick="switchTab(this,'ventas')">Ventas</div>
+      <div class="tab" onclick="switchTab(this,'operativo')">Operativo</div>
+      <div class="tab" onclick="switchTab(this,'tratamientos')">Tratamientos</div>
+    </div>
+    <div class="tab-pane active" id="tab-proceso">
+      <p class="sl">Totales de campaña</p><div class="mg" id="mTop"></div>
+      <p class="sl">Flujo operativo</p><div class="card"><div class="flow-row" id="flowRow"></div></div>
+      <p class="sl">Detalle por variedad</p>
+      <div class="card tw"><table><thead><tr>
+        <th>Variedad</th><th>Ingresado</th><th>Limpiado</th><th>Merma</th><th>Curado</th><th>Despachado</th><th>Pend. curar</th><th>Estado</th>
+      </tr></thead><tbody id="tProceso"></tbody></table></div>
+    </div>
+    <div class="tab-pane" id="tab-ventas">
+      <p class="sl">Resumen comercial</p><div class="mg" id="mVentas"></div>
+      <p class="sl">Ventas por variedad</p>
+      <div class="card tw">
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#534AB7"></div>Sin curar (1° mult.)</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>Curado (1° mult.)</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#BA7517"></div>Original</div>
+        </div>
+        <table><thead><tr>
+          <th>Variedad</th><th class="c">Vta. sin curar</th><th class="c">Vta. curada</th><th class="c">Original</th><th class="c">Total venta</th><th class="c">Despachado</th><th class="c">% desp.</th>
+        </tr></thead><tbody id="tVentas"></tbody></table>
+      </div>
+      <div class="note">Sin curar y Curado = primera multiplicación. Original = categoría diferenciada, sale toda curada.</div>
+    </div>
+    <div class="tab-pane" id="tab-operativo">
+      <p class="sl">Rendimiento de máquinas</p><div class="three" id="maqCards"></div>
+      <p class="sl">Campaña</p><div class="two"><div class="card" id="opCard1"></div><div class="card" id="opCard2"></div></div>
+    </div>
+    <div class="tab-pane" id="tab-tratamientos">
+      <p class="sl">Teórico vs real por producto</p><div class="card" id="tratCard"></div>
+      <p class="sl">Stock disponible</p><div class="card"><div class="sgrid" id="stockCard"></div></div>
+    </div>
+  `;
+  buildVarBtns();
+}
+
+function buildVarBtns() {
+  const labels = {'DM Araucaria':'DM Araucaria','Bio Araza':'Bio Araza','NS Baguette 610':'Bag. 610','NS Baguette 750':'Bag. 750','NS Baguette 820':'Bag. 820','RAGT Borsalino':'Borsalino','DM Casuarina':'DM Casuarina','DM Catalpa':'DM Catalpa','Bio Gingko':'Bio Gingko','Bio Laurel':'Bio Laurel'};
+  let h = '<button class="vbtn active" onclick="setVar(this,\'all\')">Todas</button>';
+  DATA.variedades.forEach(r => { h += `<button class="vbtn" onclick="setVar(this,'${r.v}')">${labels[r.v]||r.v}</button>`; });
+  document.getElementById('varBtns').innerHTML = h;
+}
+
+function switchTab(btn, id) {
+  curTab = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function setVar(btn, v) {
+  curVar = v;
+  document.querySelectorAll('.vbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderData();
+}
+
+function render() {
+  if (!document.getElementById('mTop')) buildUI();
+  renderData();
+}
+
+function renderData() {
+  const rs   = rows();
+  const ing  = sum(rs,r=>r.ing);
+  const limp = sum(rs,r=>r.limp);
+  const cur  = sum(rs,r=>r.cur);
+  const desp = sum(rs,r=>r.desp);
+  const pend = sum(rs,r=>r.pendCurar);
+  const vtaSC  = sum(rs,r=>r.vtaSC);
+  const vtaCur = sum(rs,r=>r.vtaCur);
+  const vtaOrig= sum(rs,r=>r.vtaOrig);
+  const vtaTot = vtaSC + vtaCur + vtaOrig;
+  const mermaP = pct(ing-limp,ing);
+
+  // PROCESO métricas
+  document.getElementById('mTop').innerHTML = `
+    <div class="mc"><div class="ml">Ingresado</div><div class="mv">${fmtT(ing)} t</div></div>
+    <div class="mc"><div class="ml">Limpiado</div><div class="mv">${fmtT(limp)} t</div><div class="ms">${pct(limp,ing)}% del ing.</div></div>
+    <div class="mc"><div class="ml">Curado</div><div class="mv">${fmtT(cur)} t</div><div class="ms">${pct(cur,limp)}% del limp.</div></div>
+    <div class="mc"><div class="ml">Despachado</div><div class="mv">${fmtT(desp)} t</div><div class="ms">${pct(desp,vtaTot)}% de vta.</div></div>
+    <div class="mc"><div class="ml">Pend. curar</div><div class="mv ${pend>50000?'mw':pend>0?'mam':'mok'}">${fmtT(pend)} t</div><div class="ms">comprometido</div></div>
+    <div class="mc"><div class="ml">Merma general</div><div class="mv ${mermaP>8?'mw':mermaP>5?'mam':'mok'}">${mermaP}%</div><div class="ms">${fmtT(ing-limp)} t</div></div>
+  `;
+
+  // FLUJO
+  const steps = [
+    {name:'Ingreso',    val:ing,  bg:'#E6F1FB',tc:'#0C447C',fc:'#185FA5'},
+    {name:'Limpieza',   val:limp, bg:'#E1F5EE',tc:'#085041',fc:'#0F6E56'},
+    {name:'Curado',     val:cur,  bg:'#FAEEDA',tc:'#633806',fc:'#854F0B'},
+    {name:'Despachado', val:desp, bg:'#EEEDFE',tc:'#3C3489',fc:'#534AB7'},
+    {name:'Pend. curar',val:pend, bg:'#FCEBEB',tc:'#7A1D1D',fc:'#A32D2D'},
+  ];
+  document.getElementById('flowRow').innerHTML = steps.map(s=>`
+    <div class="flow-step" style="background:${s.bg}">
+      <div class="sn" style="color:${s.tc}">${s.name}</div>
+      <div class="sv" style="color:${s.fc}">${fmtT(s.val)} t</div>
+      <div class="sp" style="color:${s.tc}">${pct(s.val,ing)}%</div>
+      <div class="pb"><div class="pf" style="width:${Math.min(pct(s.val,ing),100)}%;background:${s.fc}"></div></div>
+    </div>`).join('');
+
+  // PROCESO tabla
+  document.getElementById('tProceso').innerHTML = rs.map(r=>{
+    const mp = pct(r.ing-r.limp,r.ing);
+    const av = pct(r.desp,r.ing);
+    const eCls = av>=70?'pg':av>=30?'pb2':'pa';
+    const eTxt = av>=70?'Avanzado':av>=30?'En proceso':'Inicial';
+    return `<tr>
+      <td style="font-weight:500">${r.v}</td>
+      <td>${fmt(r.ing)}</td><td>${fmt(r.limp)}</td>
+      <td><span class="pill ${mp>8?'pr':mp>5?'pa':'pg'}">${mp}%</span></td>
+      <td>${fmt(r.cur)}</td><td>${fmt(r.desp)}</td>
+      <td>${r.pendCurar>0?`<span class="pill ${r.pendCurar>20000?'pr':'pa'}">${fmt(r.pendCurar)}</span>`:'-'}</td>
+      <td><span class="pill ${eCls}">${eTxt}</span></td>
+    </tr>`;
+  }).join('');
+
+  // VENTAS métricas
+  const despPctVta = pct(desp,vtaTot);
+  document.getElementById('mVentas').innerHTML = `
+    <div class="mc"><div class="ml">Venta total</div><div class="mv">${fmtT(vtaTot)} t</div></div>
+    <div class="mc"><div class="ml">Sin curar</div><div class="mv">${fmtT(vtaSC)} t</div><div class="ms">${pct(vtaSC,vtaTot)}%</div></div>
+    <div class="mc"><div class="ml">Curado</div><div class="mv">${fmtT(vtaCur)} t</div><div class="ms">${pct(vtaCur,vtaTot)}%</div></div>
+    <div class="mc"><div class="ml">Original</div><div class="mv">${fmtT(vtaOrig)} t</div><div class="ms">${pct(vtaOrig,vtaTot)}%</div></div>
+    <div class="mc"><div class="ml">Despachado</div><div class="mv mok">${fmtT(desp)} t</div><div class="ms">${despPctVta}% de vta.</div></div>
+    <div class="mc"><div class="ml">Saldo despacho</div><div class="mv ${vtaTot-desp>200000?'mw':'mam'}">${fmtT(vtaTot-desp)} t</div><div class="ms">pendiente</div></div>
+  `;
+
+  // VENTAS tabla
+  const vtaRows = rs.map(r=>{
+    const tot = r.vtaSC+r.vtaCur+r.vtaOrig;
+    const dp = pct(r.desp,tot);
+    return `<tr>
+      <td style="font-weight:500">${r.v}</td>
+      <td class="c">${r.vtaSC>0?fmt(r.vtaSC):'-'}</td>
+      <td class="c">${r.vtaCur>0?fmt(r.vtaCur):'-'}</td>
+      <td class="c">${r.vtaOrig>0?fmt(r.vtaOrig):'-'}</td>
+      <td class="c" style="font-weight:500">${fmt(tot)}</td>
+      <td class="c">${fmt(r.desp)}</td>
+      <td class="c"><span class="pill ${dp>=80?'pg':dp>=50?'pb2':'pa'}">${dp}%</span></td>
+    </tr>`;
+  });
+  vtaRows.push(`<tr class="total-row">
+    <td>Total</td>
+    <td class="c">${fmt(vtaSC)}</td><td class="c">${fmt(vtaCur)}</td><td class="c">${fmt(vtaOrig)}</td>
+    <td class="c">${fmt(vtaTot)}</td><td class="c">${fmt(desp)}</td>
+    <td class="c"><span class="pill ${despPctVta>=80?'pg':despPctVta>=50?'pb2':'pa'}">${despPctVta}%</span></td>
+  </tr>`);
+  document.getElementById('tVentas').innerHTML = vtaRows.join('');
+
+  // MÁQUINAS
+  document.getElementById('maqCards').innerHTML = DATA.maquinas.map(m=>{
+    const ef = pct(m.kgHr,m.obj);
+    const col = ef>=85?'#1D9E75':ef>=65?'#BA7517':'#A32D2D';
+    return `<div class="maq-card">
+      <div class="maq-name">${m.n}</div>
+      <div class="maq-kpi" style="color:${col}">${Math.round(m.kgHr).toLocaleString('es-AR')}</div>
+      <div class="maq-unit">kg / hora</div>
+      <div class="db"><div class="df" style="width:${ef}%;background:${col}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-top:2px">
+        <span>${ef}% del obj.</span><span>obj. ${Math.round(m.obj).toLocaleString('es-AR')}</span>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px">
+        <span style="color:#888">Hs / semana</span><span style="font-weight:500">${m.hsSem} hs</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const op = DATA.operativo;
+  document.getElementById('opCard1').innerHTML = `
+    <div style="font-size:11px;font-weight:500;color:#888;margin-bottom:8px">Curado — campaña</div>
+    <div class="or"><span class="ol">Objetivo (bls)</span><span class="ov">${op.objBls.toLocaleString('es-AR')}</span></div>
+    <div class="or"><span class="ol">% cumpl. objetivo</span><span class="ov mw">${op.cumplObj}%</span></div>
+    <div class="or"><span class="ol">% cumpl. ventas</span><span class="ov mok">${op.cumplVta}%</span></div>
+    <div class="or"><span class="ol">Total curado</span><span class="ov">${fmtT(op.totalCurado)} t</span></div>
+    <div class="or"><span class="ol">Pendiente curar</span><span class="ov mam">${fmtT(op.pendCurar)} t</span></div>
+  `;
+  document.getElementById('opCard2').innerHTML = `
+    <div style="font-size:11px;font-weight:500;color:#888;margin-bottom:8px">Incidencias</div>
+    <div class="or"><span class="ol">Horas extra campaña</span><span class="ov">${op.horasExtra}</span></div>
+    <div class="or"><span class="ol">Tiempos muertos</span><span class="ov">${op.tiemposMuertos}</span></div>
+    <div class="or"><span class="ol">Paradas por rotura</span><span class="ov">${op.paradasRotura}</span></div>
+  `;
+
+  // TRATAMIENTOS
+  const totalCurKg = sum(rows(),r=>r.cur);
+  let tHtml = '';
+  DATA.productos.forEach(p=>{
+    const teorico = totalCurKg * p.dosis / 100000;
+    const real = p.realLt;
+    const desvP = teorico>0 ? Math.round((real-teorico)/teorico*100) : 0;
+    const maxB = Math.max(teorico,real)*1.12;
+    const colR = desvP>10?'#D85A30':desvP<-10?'#A32D2D':'#1D9E75';
+    const pCls = Math.abs(desvP)<=8?'pg':Math.abs(desvP)<=20?'pa':'pr';
+    tHtml += `<div class="prod-row">
+      <div class="prod-name">
+        <span>${p.n} <span style="font-size:11px;color:#aaa;font-weight:400">${p.dosis} cc/100kg</span></span>
+        <span class="pill ${pCls}">${desvP>=0?'+':''}${desvP}% desvío</span>
+      </div>
+      <div style="margin-bottom:6px">
+        <div style="font-size:11px;color:#aaa;margin-bottom:3px">Teórico</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="db" style="flex:1"><div class="df" style="width:${Math.min(pct(teorico,maxB),100)}%;background:#378ADD"></div></div>
+          <span style="font-size:13px;font-weight:500;min-width:58px;color:#185FA5">${teorico.toFixed(1)} L</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:3px">Real usado</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="db" style="flex:1"><div class="df" style="width:${Math.min(pct(real,maxB),100)}%;background:${colR}"></div></div>
+          <span style="font-size:13px;font-weight:500;min-width:58px;color:${colR}">${real.toFixed(1)} L</span>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#aaa;margin-top:5px">Diferencia: ${(real-teorico).toFixed(1)} L · kg curados: ${Math.round(p.kgCur).toLocaleString('es-AR')} kg</div>
+    </div>`;
+  });
+  document.getElementById('tratCard').innerHTML = tHtml;
+
+  document.getElementById('stockCard').innerHTML = DATA.productos.map(p=>{
+    const consP = pct(p.stockIni-p.stockAct,p.stockIni);
+    const col = p.stockAct<30?'#A32D2D':p.stockAct<100?'#854F0B':'#3B6D11';
+    return `<div class="maq-card">
+      <div class="maq-name" style="font-size:12px">${p.n}</div>
+      <div class="maq-kpi" style="color:${col};font-size:22px">${p.stockAct} L</div>
+      <div class="maq-unit">disponibles</div>
+      <div class="db" style="height:5px;margin-top:8px"><div class="df" style="width:${100-consP}%;background:${col}"></div></div>
+      <div style="font-size:11px;color:#aaa;margin-top:4px">${consP}% consumido · ini: ${p.stockIni} L</div>
+    </div>`;
+  }).join('');
+}
+
+// Arrancar
+loadAll();
+</script>
+</body>
+</html>
